@@ -1,15 +1,16 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>เช่าเว็บไซต์สำเร็จรูป</title>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#0a0d1c;font:300 15px Prompt,sans-serif;padding-bottom:90px}
-header{position:sticky;top:0;background:#fff;box-shadow:0 1px 6px #0001;padding:14px 18px;display:flex;gap:10px;align-items:center;font:700 20px Prompt}
-.ic{width:52px;height:52px;border-radius:14px;background:#0a0d1c;display:grid;place-items:center;font-size:24px;color:#fff}
-main{max-width:640px;margin:auto;padding:18px}.card{background:#fff;border-radius:24px;box-shadow:0 4px 18px #0000000a;padding:24px;margin-bottom:18px;overflow-wrap:anywhere}
-h2{margin:14px 0 6px;font-size:21px}p{color:#64748b;line-height:1.7;white-space:pre-line}.tag{float:right;background:#ecfdf3;color:#047857;border-radius:30px;padding:6px 14px;font-weight:500}
-button,a.b{display:block;width:100%;text-align:center;text-decoration:none;font:500 16px Prompt;border-radius:14px;padding:13px;margin-top:10px;border:1px solid #e2e8f0;background:#fff;color:#0a0d1c}.k{background:#0a0d1c!important;color:#fff!important}
-input{width:100%;font:300 16px Prompt;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #d8dee9}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;padding:4px 0 env(safe-area-inset-bottom)}nav button{border:0;margin:0;font-size:12px;color:#64748b}nav span{display:block;font-size:24px}nav .on{color:#000;font-weight:700}
-</style></head><body><header><div class="ic">📦</div><span id="brand"></span><a href="index.html" style="margin-left:auto;font:500 13px Prompt;color:#0a0d1c">← ร้านหลัก</a></header><main id="m"></main><nav id="n"></nav><script>
+*{box-sizing:border-box}body{margin:0;background:#08080a;color:#f4f4f6;font:400 15px Prompt,sans-serif;padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;background:#08080af2;border-bottom:1px solid #1c1c21;padding:12px 16px;display:flex;gap:10px;align-items:center;font:700 16px Prompt;letter-spacing:.3px}
+.ic{width:44px;height:44px;border-radius:14px;background:#e0334c;display:grid;place-items:center;font-size:22px;color:#fff}
+main{max-width:640px;margin:auto;padding:16px}.card{background:#111114;border:1px solid #1c1c21;border-radius:22px;padding:20px;margin-bottom:14px;overflow-wrap:anywhere}
+h2{margin:12px 0 6px;font:700 20px Prompt}p{color:#8a8a93;line-height:1.7;white-space:pre-line}.tag{float:right;background:#123d2a;color:#2ecc71;border-radius:30px;padding:5px 12px;font-weight:600;font-size:13px}
+button,a.b{display:block;width:100%;text-align:center;text-decoration:none;font:600 15px Prompt;border-radius:14px;padding:13px;margin-top:10px;border:1px solid #1c1c21;background:#16161a;color:#e8e8ec;cursor:pointer}.k{background:#e0334c!important;color:#fff!important;border-color:#e0334c!important}
+input{width:100%;font:400 16px Prompt;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #1c1c21;background:#0a0a0c;color:#fff}label{display:block;font-size:13px;color:#8a8a93;margin-top:8px}
+.pill{margin-left:auto;color:#e0334c;border:1px solid #5a1a26;background:#1c0b10;border-radius:10px;padding:5px 11px;font:600 13px Prompt}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d10;border-top:1px solid #1c1c21;display:flex;padding:4px 0 env(safe-area-inset-bottom)}nav button{border:0;margin:0;background:none;font-size:12px;color:#8a8a93;border-radius:0}nav span{display:block;font-size:22px}nav .on{color:#e0334c;font-weight:700}
+</style></head><body><header><div class="ic">📦</div><span id="brand"></span><span class="pill" id="bal" style="display:none"></span><a href="index.html" style="color:#8a8a93;font:500 13px Prompt;text-decoration:none;margin-left:6px">← ร้านหลัก</a></header><main id="m"></main><nav id="n"></nav><script>
 const BRAND="SASUKE STUDIO",DB="https://webshop-6b825-default-rtdb.firebaseio.com",KEY="AIzaSyCAHxUQiUg_Z6vc-mxivvyUYbOoN4s-2qE";
 const m=document.getElementById("m");brand.textContent=BRAND;
 let me=null;try{me=JSON.parse(sessionStorage.me)}catch(e){}
@@ -51,7 +52,7 @@ const pages={
   q.oninput=draw;draw();return[card("👥","สมาชิกทั้งหมด "+Object.keys(users).length+" คน","ค้นหา แก้ไข เติมเครดิต ตั้งตัวแทน",null,q),box]},
  codes:async()=>{if(!adm)return pages.account();const cs=Object.entries(await root("redeemCodes")||{}),c=h("input",{placeholder:"โค้ด เช่น SASUKE50"}),a=h("input",{type:"number",placeholder:"จำนวนเครดิต"}),mx=h("input",{type:"number",placeholder:"ใช้ได้กี่ครั้ง"});
   return[card("🎟","สร้างโค้ดเครดิต","สมาชิกกรอกโค้ดเพื่อรับเครดิตอัตโนมัติ",null,c,a,mx,btn("สร้างโค้ด",async()=>{const code=c.value.trim().toUpperCase();if(!/^[A-Z0-9_-]{3,30}$/.test(code)||!(+a.value>0)||!(+mx.value>=1))throw Error("กรอกข้อมูลให้ถูกต้อง");await root("redeemCodes/"+code,"PUT",{amount:+a.value,max:+mx.value,used:0});await go("codes")},"k")),...cs.map(([k,v])=>card("🎫",k,`฿${v.amount} • ใช้แล้ว ${v.used}/${v.max}`,null,btn("ลบ",async()=>{await root("redeemCodes/"+k,"DELETE");await go("codes")})))]},
- home:()=>[me&&card("👤","ยินดีต้อนรับ",me.email),
+ home:async()=>[me&&card("👤","ยินดีต้อนรับ",me.email+"\nเครดิตคงเหลือ ฿"+(await wal()).toFixed(2),null,btn("＋ เติมเงิน",()=>go("account"),"k")),
   card("🏪","เช่าเว็บไซต์สำเร็จรูป","เปิดร้านค้าออนไลน์พร้อมระบบหลังบ้าน ไม่ต้องเขียนโค้ด","ติดตั้งทันที",btn("เลือกแพ็กเกจเว็บ →",()=>go("rent"),"k"))],
  rent:async()=>{const d=me?Number(await root(`agents/${me.localId}/discount`).catch(()=>0))||0:0,plans=Object.entries(await pub("plans")||{}).map(([id,p])=>[id,{...p,price:Math.round(p.price*(100-d))/100}]);
   if(!plans.length)return[card("📦","ยังไม่มีแพ็กเกจ","ผู้ดูแลระบบยังไม่ได้ตั้งแพ็กเกจ")];
@@ -84,7 +85,8 @@ const pages={
   const idp=(a,b)=>call(`https://identitytoolkit.googleapis.com/v1/accounts:${a}?key=${KEY}`,"POST",b);
   const sign=async a=>{me=await idp(a,{email:e.value.trim(),password:p.value,returnSecureToken:true});sessionStorage.me=JSON.stringify(me);if(a==="signUp")await db("profile","PUT",{email:me.email});await go("home")};
   return[card("🔐","เข้าสู่ระบบ","สมัครหรือเข้าสู่ระบบก่อนเช่าเว็บ",null,e,p,btn("เข้าสู่ระบบ",()=>sign("signInWithPassword"),"k"),btn("สมัครสมาชิก",()=>sign("signUp")),btn("ลืมรหัสผ่าน",async()=>{await idp("sendOobCode",{requestType:"PASSWORD_RESET",email:e.value.trim()});alert("ส่งอีเมลแล้ว")}))]}};
-async function go(k){adm=false;if(me)try{adm=(await call(`${DB}/admins/${me.localId}.json?auth=${me.idToken}`))===true}catch(x){}
+async function showBal(){const bl=document.getElementById("bal");if(me){bl.style.display="";try{bl.textContent="฿ "+(await wal()).toFixed(2)}catch(e){bl.textContent="฿ -"}}else bl.style.display="none"}
+async function go(k){adm=false;await showBal();if(me)try{adm=(await call(`${DB}/admins/${me.localId}.json?auth=${me.idToken}`))===true}catch(x){}
  const tabs=[["home","🏠","หน้าแรก"],["rent","🏪","เช่าเว็บ"],["mine","🏬","ร้านของฉัน"],adm&&["admin","🛠","แอดมิน"],["account","👤","บัญชี"]].filter(Boolean);
  document.getElementById("n").replaceChildren(...tabs.map(([id,i,t])=>h("button",{className:id===k?"on":"",onclick:()=>go(id)},h("span",{textContent:i}),t)));
  try{m.replaceChildren(...(await pages[k]()).filter(Boolean));scrollTo(0,0)}catch(x){if(x.message!=="ยกเลิก")m.replaceChildren(card("⚠️","เกิดข้อผิดพลาด",x.message,null,btn("ลองใหม่",()=>go(k))))}}
