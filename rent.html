@@ -1,0 +1,92 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>เช่าเว็บไซต์สำเร็จรูป</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#0a0d1c;font:300 15px Prompt,sans-serif;padding-bottom:90px}
+header{position:sticky;top:0;background:#fff;box-shadow:0 1px 6px #0001;padding:14px 18px;display:flex;gap:10px;align-items:center;font:700 20px Prompt}
+.ic{width:52px;height:52px;border-radius:14px;background:#0a0d1c;display:grid;place-items:center;font-size:24px;color:#fff}
+main{max-width:640px;margin:auto;padding:18px}.card{background:#fff;border-radius:24px;box-shadow:0 4px 18px #0000000a;padding:24px;margin-bottom:18px;overflow-wrap:anywhere}
+h2{margin:14px 0 6px;font-size:21px}p{color:#64748b;line-height:1.7;white-space:pre-line}.tag{float:right;background:#ecfdf3;color:#047857;border-radius:30px;padding:6px 14px;font-weight:500}
+button,a.b{display:block;width:100%;text-align:center;text-decoration:none;font:500 16px Prompt;border-radius:14px;padding:13px;margin-top:10px;border:1px solid #e2e8f0;background:#fff;color:#0a0d1c}.k{background:#0a0d1c!important;color:#fff!important}
+input{width:100%;font:300 16px Prompt;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #d8dee9}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;padding:4px 0 env(safe-area-inset-bottom)}nav button{border:0;margin:0;font-size:12px;color:#64748b}nav span{display:block;font-size:24px}nav .on{color:#000;font-weight:700}
+</style></head><body><header><div class="ic">📦</div><span id="brand"></span><a href="index.html" style="margin-left:auto;font:500 13px Prompt;color:#0a0d1c">← ร้านหลัก</a></header><main id="m"></main><nav id="n"></nav><script>
+const BRAND="SASUKE STUDIO",DB="https://webshop-6b825-default-rtdb.firebaseio.com",KEY="AIzaSyCAHxUQiUg_Z6vc-mxivvyUYbOoN4s-2qE";
+const m=document.getElementById("m");brand.textContent=BRAND;
+let me=null;try{me=JSON.parse(sessionStorage.me)}catch(e){}
+function h(t,p,...k){const e=Object.assign(document.createElement(t),p);e.append(...k.filter(Boolean));return e}
+const btn=(t,f,c)=>h("button",{textContent:t,className:c||"",onclick:async()=>{try{await f()}catch(x){alert(x.message)}}});
+async function call(u,method,body,retried){const r=await fetch(u,{method:method||"GET",body:body&&JSON.stringify(body)}),j=await r.json();
+ if(r.ok)return j;const msg=String((j.error&&j.error.message)||j.error||r.status);
+ if(me&&/expired/i.test(msg)){const t=retried?null:await fetch(`https://securetoken.googleapis.com/v1/token?key=${KEY}`,{method:"POST",body:new URLSearchParams({grant_type:"refresh_token",refresh_token:me.refreshToken})});
+  if(t&&t.ok){const old=me.idToken;me.idToken=(await t.json()).id_token;sessionStorage.me=JSON.stringify(me);return call(u.replace(old,me.idToken),method,body,true)}logout();throw Error("หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่")}
+ const th={INVALID_LOGIN_CREDENTIALS:"อีเมลหรือรหัสผ่านไม่ถูกต้อง",EMAIL_EXISTS:"อีเมลนี้สมัครแล้ว",INVALID_EMAIL:"รูปแบบอีเมลไม่ถูกต้อง",MISSING_PASSWORD:"กรุณาใส่รหัสผ่าน",MISSING_EMAIL:"กรุณาใส่อีเมล","Permission denied":"ไม่มีสิทธิ์ทำรายการนี้"};
+ throw Error(th[msg]||(msg.startsWith("WEAK_PASSWORD")?"รหัสผ่านต้องมี 6 ตัวขึ้นไป":msg))}
+const db=(p,method,body)=>call(`${DB}/users/${me.localId}/${p}.json?auth=${me.idToken}`,method,body);
+const link=id=>new URL(`site.html?shop=${me.localId}/${id}`,location.href).href;
+function logout(){me=null;delete sessionStorage.me;go("home")}
+const card=(icon,title,text,tag,...k)=>h("div",{className:"card"},tag&&h("span",{className:"tag",textContent:tag}),h("div",{className:"ic",textContent:icon}),h("h2",{textContent:title}),h("p",{textContent:text}),...k);
+const WORKER="https://shop-api.autoautoqq.workers.dev";
+let adm=false;async function server(d){const r=await fetch(WORKER,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...d,idToken:me.idToken})}),j=await r.json();if(!r.ok)throw Error(j.error);return j}
+const wal=async()=>Number(await root(`platformWallets/${me.localId}`).catch(()=>0))||0;const root=(p,method,body)=>call(`${DB}/${p}.json?auth=${me?me.idToken:""}`,method,body);
+const pub=p=>call(`${DB}/${p}.json`);const ask=(q,d)=>{const v=prompt(q,d==null?"":d);if(v===null)throw Error("ยกเลิก");return v.trim()};
+async function createShop(p){const apps=await db("applications")||{};if(Object.keys(apps).length>=(+p.shops||1))throw Error("แพ็กเกจนี้เปิดร้านได้ "+(+p.shops||1)+" ร้าน");
+ const name=ask("ชื่อร้านของคุณ");if(!name)throw Error("ใส่ชื่อร้านก่อน");await db("applications","POST",{name,shop_name:name,color:"#e0334c",package_id:""});await go("mine")}
+async function choose(id,p){if(!me)return go("account");const sub=await db("subscriptions/current");
+ if(!(+p.price>0)||(sub&&sub.plan===id&&sub.expires_at>Date.now()))return createShop(p);
+ if(WORKER&&await wal()>=+p.price&&confirm(`จ่าย ${p.price} บาทจากกระเป๋าเงิน?\n(กดยกเลิกเพื่อโอนเอง)`)){await server({action:"pbuy",plan:id});return createShop(p)}
+ const pay=(await pub("settings/pay"))||"(ร้านยังไม่ได้ตั้งช่องทางชำระเงิน)";const ref=ask(`แพ็กเกจ ${p.name} ราคา ${p.price} บาท\nโอนไปที่: ${pay}\nแล้วใส่เลขอ้างอิง/เวลาโอน`);if(!ref)return;
+ await db("payment_requests","POST",{plan:id,planName:p.name,amount:p.price,days:p.days||30,ref:ref.slice(0,100),status:"pending"});alert("แจ้งชำระแล้ว รอแอดมินตรวจสอบและอนุมัติ");await go("mine")}
+const money=p=>+p.price>0?"฿"+(+p.price).toLocaleString()+" / "+(+p.days||30)+" วัน":"ฟรี";
+const pages={
+ members:async()=>{if(!adm)return pages.account();
+  const[users,sus,ag,wl]=(await Promise.all([root("users"),root("suspended"),root("agents"),root("platformWallets")])).map(x=>x||{});
+  const q=h("input",{placeholder:"ค้นหาอีเมล/ชื่อ"}),box=h("div");
+  const draw=()=>{const k=q.value.trim().toLowerCase();box.replaceChildren(...Object.entries(users).filter(([id,u])=>{const p=u.profile||{};return!k||`${p.email||""} ${p.name||""} ${id}`.toLowerCase().includes(k)}).slice(0,50).map(([id,u])=>{const p=u.profile||{},cur=(u.subscriptions||{}).current,d=(ag[id]||{}).discount;
+   return card("👤",p.name||p.email||id,`${p.email||id}\nเครดิต ฿${(+wl[id]||0).toFixed(2)} • ${cur?cur.planName+(cur.expires_at>Date.now()?"":" (หมดอายุ)"):"ไม่มีแพ็กเกจ"}${d?" • ตัวแทน -"+d+"%":""}`,sus[id]?"ถูกระงับ":null,
+    btn("แก้ชื่อ",async()=>{await root("users/"+id+"/profile","PATCH",{name:ask("ชื่อสมาชิก",p.name||"")});await go("members")}),
+    btn("เติม/หักเครดิต",async()=>{const n=Number(ask("จำนวนเงิน (ติดลบ = หัก)"));const r=await server({action:"acredit",target:id,amount:n,note:ask("หมายเหตุ","")});alert("ยอดใหม่ ฿"+r.balance);await go("members")},"k"),
+    btn("ส่งอีเมลรีเซ็ตรหัสผ่าน",async()=>{if(!p.email)throw Error("ไม่มีอีเมลในระบบ");await call(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${KEY}`,"POST",{requestType:"PASSWORD_RESET",email:p.email});alert("ส่งอีเมลแล้ว")}),
+    btn("ตั้งตัวแทน/ส่วนลด",async()=>{const v=Number(ask("ส่วนลดตัวแทน % (0 = ยกเลิก)",d||0));if(!(v>=0&&v<=90))throw Error("0-90 เท่านั้น");await(v?root("agents/"+id,"PUT",{discount:v}):root("agents/"+id,"DELETE"));await go("members")}),
+    btn(sus[id]?"ปลดระงับ":"ระงับสมาชิก",async()=>{await(sus[id]?root("suspended/"+id,"DELETE"):root("suspended/"+id,"PUT",true));await go("members")},"g"))}))};
+  q.oninput=draw;draw();return[card("👥","สมาชิกทั้งหมด "+Object.keys(users).length+" คน","ค้นหา แก้ไข เติมเครดิต ตั้งตัวแทน",null,q),box]},
+ codes:async()=>{if(!adm)return pages.account();const cs=Object.entries(await root("redeemCodes")||{}),c=h("input",{placeholder:"โค้ด เช่น SASUKE50"}),a=h("input",{type:"number",placeholder:"จำนวนเครดิต"}),mx=h("input",{type:"number",placeholder:"ใช้ได้กี่ครั้ง"});
+  return[card("🎟","สร้างโค้ดเครดิต","สมาชิกกรอกโค้ดเพื่อรับเครดิตอัตโนมัติ",null,c,a,mx,btn("สร้างโค้ด",async()=>{const code=c.value.trim().toUpperCase();if(!/^[A-Z0-9_-]{3,30}$/.test(code)||!(+a.value>0)||!(+mx.value>=1))throw Error("กรอกข้อมูลให้ถูกต้อง");await root("redeemCodes/"+code,"PUT",{amount:+a.value,max:+mx.value,used:0});await go("codes")},"k")),...cs.map(([k,v])=>card("🎫",k,`฿${v.amount} • ใช้แล้ว ${v.used}/${v.max}`,null,btn("ลบ",async()=>{await root("redeemCodes/"+k,"DELETE");await go("codes")})))]},
+ home:()=>[me&&card("👤","ยินดีต้อนรับ",me.email),
+  card("🏪","เช่าเว็บไซต์สำเร็จรูป","เปิดร้านค้าออนไลน์พร้อมระบบหลังบ้าน ไม่ต้องเขียนโค้ด","ติดตั้งทันที",btn("เลือกแพ็กเกจเว็บ →",()=>go("rent"),"k"))],
+ rent:async()=>{const d=me?Number(await root(`agents/${me.localId}/discount`).catch(()=>0))||0:0,plans=Object.entries(await pub("plans")||{}).map(([id,p])=>[id,{...p,price:Math.round(p.price*(100-d))/100}]);
+  if(!plans.length)return[card("📦","ยังไม่มีแพ็กเกจ","ผู้ดูแลระบบยังไม่ได้ตั้งแพ็กเกจ")];
+  return plans.map(([id,p])=>card("🛒",p.name,p.desc||"",money(p),h("a",{className:"b",textContent:"ดูตัวอย่าง",href:"site.html",target:"_blank"}),btn(+p.price>0?"แจ้งชำระ / เช่าเว็บไซต์นี้":"เช่าเว็บไซต์นี้",()=>choose(id,p),"k")))},
+ mine:async()=>{if(!me)return pages.account();const list=Object.entries(await db("applications")||{}),sub=await db("subscriptions/current"),reqs=Object.values(await db("payment_requests")||{}).filter(r=>r.status==="pending");
+  const out=[];if(sub){const pl=await pub("plans/"+sub.plan),d=Number(await root(`agents/${me.localId}/discount`).catch(()=>0))||0,price=pl&&+pl.price>0?Math.round(pl.price*(100-d))/100:0,left=Math.ceil((sub.expires_at-Date.now())/864e5),bal=await wal(),dt=new Date(sub.expires_at).toLocaleDateString("th-TH");
+   out.push(card("🎫","แพ็กเกจ "+(sub.planName||sub.plan),left<=0?"หมดอายุแล้วเมื่อ "+dt+" ร้านของคุณรับออเดอร์ใหม่ไม่ได้จนกว่าจะต่ออายุ":`หมดอายุ ${dt} (เหลือ ${left} วัน)${left<=5?" ⚠ ใกล้หมดอายุ":""}`,left<=0?"หมดอายุ":"ใช้งานอยู่",
+    price>0?h("p",{textContent:`ค่าต่ออายุ ฿${price} / ${pl.days||30} วัน • เครดิตคงเหลือ ฿${bal.toFixed(2)}${bal<price?" (ขาดอีก ฿"+(price-bal).toFixed(2)+")":""}`}):h("p",{textContent:"แพ็กเกจนี้ไม่เปิดให้ต่ออายุอัตโนมัติ กรุณาติดต่อแอดมิน"}),
+    price>0&&(bal>=price?btn("ต่ออายุตามแพ็กเกจเดิม ฿"+price,async()=>{if(!confirm(`ต่ออายุ ${sub.planName||sub.plan} ราคา ฿${price} หักจากเครดิต?`))return;await server({action:"me.init"});const r=await server({action:"plan.renew",key:crypto.randomUUID()});alert("ต่ออายุสำเร็จ ถึง "+new Date(r.expires_at).toLocaleDateString("th-TH"));await go("mine")},"k"):btn("เติมเงินก่อนต่ออายุ",()=>go("account"),"k"))))}
+  if(reqs.length)out.push(card("⏳","รอตรวจสอบการชำระเงิน",reqs.map(r=>r.planName+" "+r.amount+" บาท").join(", ")));
+  if(!list.length)return[...out,card("🏬","ยังไม่มีร้าน","กดเช่าเว็บเพื่อสร้างร้านแรก",null,btn("เช่าเว็บ",()=>go("rent"),"k"))];
+  return[...out,...list.map(([id,a])=>card("🏬",a.shop_name||a.name,link(id),"ใช้งานอยู่",h("a",{className:"b k",textContent:"เปิดร้าน / จัดการหลังบ้าน",href:link(id)}),btn("คัดลอกลิงก์ร้าน",async()=>{await navigator.clipboard.writeText(link(id));alert("คัดลอกแล้ว")})))]},
+ admin:async()=>{if(!adm)return pages.account();const plans=Object.entries(await pub("plans")||{}),users=await root("users")||{},pay=(await pub("settings/pay"))||"";
+  const editPlan=async(id,p)=>{const v={name:ask("ชื่อแพ็กเกจ",p.name),price:+ask("ราคา (บาท) 0 = ฟรี",p.price),days:+ask("จำนวนวันต่อรอบ",p.days||30),shops:+ask("จำนวนร้านที่เปิดได้",p.shops||1),desc:ask("รายละเอียด",p.desc||"")};
+   if(!(v.price>=0)||!(v.days>0)||!(v.shops>0)||!v.name)throw Error("ข้อมูลไม่ถูกต้อง");await(id?root("plans/"+id,"PATCH",v):root("plans","POST",v));await go("admin")};
+  const reqs=[];for(const[uid,u]of Object.entries(users))for(const[k,r]of Object.entries(u.payment_requests||{}))if(r.status==="pending")reqs.push([uid,k,r,(u.profile&&u.profile.email)||uid]);
+  const approve=async(uid,k,r)=>{if(!confirm("ตรวจยอดเงินเข้าแล้วใช่ไหม"))return;const now=Date.now(),cur=((users[uid]||{}).subscriptions||{}).current,from=Math.max(now,cur&&cur.plan===r.plan?cur.expires_at:0);
+   await root("users/"+uid,"PATCH",{"subscriptions/current":{plan:r.plan,planName:r.planName,starts_at:now,expires_at:from+(+r.days||30)*86400000},["payments/"+k]:{...r,status:"approved",approved_at:now},["payment_requests/"+k+"/status"]:"approved"});await root("shopExpiry/"+uid,"PUT",{plan:r.plan,expires_at:from+(+r.days||30)*86400000});await go("admin")};
+  const payIn=h("input",{value:pay,placeholder:"เช่น พร้อมเพย์ 08x-xxx-xxxx ชื่อบัญชี"}),tmIn=h("input",{value:(await pub("settings/tm"))||"",placeholder:"เบอร์วอเล็ทรับซองอั่งเปา 10 หลัก",inputMode:"numeric",maxLength:10});
+  return[card("🛠","เมนูผู้ดูแล","จัดการสมาชิกและโค้ดเครดิต",null,btn("👥 สมาชิก & ตัวแทน",()=>go("members"),"k"),btn("🎟 โค้ดเครดิต",()=>go("codes"))),card("📦","จัดการแพ็กเกจ","แตะแก้ไขเพื่อปรับราคา ชื่อ และรายละเอียด",null,btn("+ เพิ่มแพ็กเกจ",()=>editPlan(null,{}),"k")),
+   ...plans.map(([id,p])=>card("🛒",p.name,`${money(p)} • ร้านได้ ${p.shops||1} ร้าน`,null,btn("แก้ไข",()=>editPlan(id,p)),btn("ลบ",async()=>{if(confirm("ลบแพ็กเกจนี้?")){await root("plans/"+id,"DELETE");await go("admin")}}))),
+   card("💳","ช่องทางรับชำระเงิน","แสดงให้ลูกค้าเห็นตอนแจ้งชำระ",null,payIn,h("label",{textContent:"วอเล็ทรับซองอั่งเปา (เติมกระเป๋าเงิน)"}),tmIn,btn("บันทึก",async()=>{if(tmIn.value.trim()&&!/^0\d{9}$/.test(tmIn.value.trim()))throw Error("เบอร์ต้อง 10 หลักขึ้นต้นด้วย 0");await root("settings/pay","PUT",payIn.value.trim());await root("settings/tm","PUT",tmIn.value.trim());alert("บันทึกแล้ว")},"k")),
+   card("🧾","รออนุมัติ "+reqs.length+" รายการ","ตรวจเงินเข้าก่อนกดอนุมัติ"),...reqs.map(([uid,k,r,em])=>card("⏳",em,`${r.planName} • ${r.amount} บาท • อ้างอิง ${r.ref}`,null,btn("อนุมัติ",()=>approve(uid,k,r),"k")))]},
+ account:async()=>{if(me){const rc=h("input",{placeholder:"กรอกโค้ด"}),logs=Object.values(await root(`walletLogs/${me.localId}`).catch(()=>({}))||{}).slice(-8).reverse(),link=h("input",{placeholder:"วางลิงก์ซองอั่งเปา https://gift.truemoney.com/..."});
+  return[card("👤",me.email,adm?"บัญชีผู้ดูแลระบบ":"บัญชีผู้ใช้",null,btn("ออกจากระบบ",logout)),
+   card("👛","กระเป๋าเงิน","฿ "+(await wal()).toFixed(2),null,link,btn("เติมเงินด้วยซองอั่งเปา",async()=>{const r=await server({action:"ptopup",link:link.value.trim()});alert("เติมสำเร็จ "+r.amount+" บาท");await go("account")},"k")),
+   card("🎟","โค้ดเครดิต","กรอกโค้ดจากแอดมินเพื่อรับเครดิต",null,rc,btn("รับเครดิต",async()=>{const r=await server({action:"redeem",code:rc.value.trim()});alert("ได้รับ ฿"+r.amount);await go("account")},"k")),
+   card("🧾","ประวัติกระเป๋าเงิน",logs.map(l=>`${new Date(l.time).toLocaleDateString("th-TH")}  ${l.note||l.type}  ${l.amount>0?"+":""}${l.amount}`).join("\n")||"ยังไม่มีรายการ")]}
+  const e=h("input",{type:"email",placeholder:"อีเมล"}),p=h("input",{type:"password",placeholder:"รหัสผ่าน (6 ตัวขึ้นไป)"});
+  const idp=(a,b)=>call(`https://identitytoolkit.googleapis.com/v1/accounts:${a}?key=${KEY}`,"POST",b);
+  const sign=async a=>{me=await idp(a,{email:e.value.trim(),password:p.value,returnSecureToken:true});sessionStorage.me=JSON.stringify(me);if(a==="signUp")await db("profile","PUT",{email:me.email});await go("home")};
+  return[card("🔐","เข้าสู่ระบบ","สมัครหรือเข้าสู่ระบบก่อนเช่าเว็บ",null,e,p,btn("เข้าสู่ระบบ",()=>sign("signInWithPassword"),"k"),btn("สมัครสมาชิก",()=>sign("signUp")),btn("ลืมรหัสผ่าน",async()=>{await idp("sendOobCode",{requestType:"PASSWORD_RESET",email:e.value.trim()});alert("ส่งอีเมลแล้ว")}))]}};
+async function go(k){adm=false;if(me)try{adm=(await call(`${DB}/admins/${me.localId}.json?auth=${me.idToken}`))===true}catch(x){}
+ const tabs=[["home","🏠","หน้าแรก"],["rent","🏪","เช่าเว็บ"],["mine","🏬","ร้านของฉัน"],adm&&["admin","🛠","แอดมิน"],["account","👤","บัญชี"]].filter(Boolean);
+ document.getElementById("n").replaceChildren(...tabs.map(([id,i,t])=>h("button",{className:id===k?"on":"",onclick:()=>go(id)},h("span",{textContent:i}),t)));
+ try{m.replaceChildren(...(await pages[k]()).filter(Boolean));scrollTo(0,0)}catch(x){if(x.message!=="ยกเลิก")m.replaceChildren(card("⚠️","เกิดข้อผิดพลาด",x.message,null,btn("ลองใหม่",()=>go(k))))}}
+go("home");
+</script></body></html>
